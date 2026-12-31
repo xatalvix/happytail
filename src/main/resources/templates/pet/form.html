@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<!--
+  Шаблон представления (View) Thymeleaf для создания и редактирования карточки питомца.
+  Путь к файлу: src/main/resources/templates/pet/form.html
+
+  Архитектурная цепочка прохождения данных при работе с формой в Spring-приложении:
+  1. Открытие формы (GET): Controller -> кладёт пустой (или заполненный для редактирования) PetFormDto
+                           и справочники (owners, speciesList, breeds, genders) в Model -> Thymeleaf.
+  2. Отправка формы (POST): Браузер -> отправляет поля формы -> Spring собирает их в PetFormDto
+                            и проверяет валидацией (@Valid) -> Service -> Entity (Pet) -> Repository -> БД.
+
+  Основные конструкции Thymeleaf для работы с формами в этом файле:
+  - th:object="${pet}"           — привязывает всю HTML-форму к конкретному Java-объекту (PetFormDto) из Model.
+  - th:field="*{name}"           — сокращение для *{...} (обращение к полю объекта из th:object).
+                                   Автоматически генерирует HTML-атрибуты id="name", name="name" и подставляет value.
+  - th:errors="*{name}"          — выводит текст ошибки валидации (например, @NotBlank), если пользователь ввёл неверные данные.
+  - th:each="s : ${speciesList}" — заполняет выпадающий список <select> пунктами <option> из справочника.
+  - th:value / th:text           — разделяет техническое значение (ID для базы данных) и видимый текст для человека.
+-->
+<html lang="ru" xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Happy Tail — Карточка питомца</title>
+
+    <!-- Подключение локальных стилей Bootstrap 5 и иконок -->
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/bootstrap-icons/bootstrap-icons.css}" rel="stylesheet">
+    <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml" sizes="any">
+</head>
+
+<body>
+
+<div class="d-flex">
+    <!-- Заготовка для подключения общего фрагмента бокового меню -->
+    <!-- <div th:replace="~{fragments/sidebar :: sidebar}"></div> -->
+
+    <!-- Основная область контента -->
+    <div class="flex-grow-1 d-flex flex-column">
+        <nav class="navbar bg-body-tertiary border-bottom px-3">
+            <button class="btn btn-outline-secondary" id="sidebarToggle" type="button"
+                    aria-label="Свернуть боковую панель">
+                <i class="bi bi-list"></i>
+            </button>
+        </nav>
+
+        <main class="p-3">
+            <!--
+              Шапка страницы с динамическим заголовком:
+              Тернарный оператор проверяет pet.id:
+              - если id == null, значит мы создаём нового питомца -> выводим "Новый питомец";
+              - если id != null, значит мы редактируем существующую запись -> выводим "Редактирование: <Кличка>".
+            -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="mb-0"
+                    th:text="${pet.id == null} ? 'Новый питомец' : 'Редактирование: ' + ${pet.name}">
+                    Карточка питомца
+                </h3>
+                <a th:href="@{/pets}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Назад к списку
+                </a>
+            </div>
+
+            <div class="container-fluid px-0">
+                <!--
+                  Форма отправки данных на сервер:
+                  - th:action="@{/pets/save}" — адрес POST-метода в PetController, который примет данные;
+                  - th:object="${pet}"        — связывает форму с объектом PetFormDto из Model;
+                  - method="post"             — изменение и сохранение данных всегда выполняется через POST-запрос.
+                -->
+                <form th:action="@{/pets/save}" th:object="${pet}" method="post">
+
+                    <!--
+                      Скрытое поле для передачи ID питомца при редактировании:
+                      - при создании нового питомца значение будет пустым (null);
+                      - при редактировании здесь хранится числовой ID, чтобы БД обновила старую строку,
+                        а не создала дубликат.
+                    -->
+                    <input type="hidden" th:field="*{id}">
+
+                    <div class="row g-3">
+                        <!-- Поле 1: Кличка питомца -->
+                        <div class="col-md-6">
+                            <label for="name" class="form-label fw-bold">Кличка *</label>
+                            <!-- th:field="*{name}" связывает <input> с полем name в PetFormDto -->
+                            <input type="text" id="name" th:field="*{name}" class="form-control" required>
+                            <!-- Блок отображения ошибки валидации, если сервер отклонит введённое значение -->
+                            <div class="text-danger small" th:errors="*{name}"></div>
+                        </div>
+
+                        <!-- Поле 2: Выбор владельца из списка клиентов -->
+                        <div class="col-md-6">
+                            <label for="ownerId" class="form-label fw-bold">Владелец (Клиент) *</label>
+                            <!--
+                              Привязка к числовому полю ownerId в PetFormDto:
+                              - th:value="${o.id}" — на сервер отправится только ID клиента (например, 15);
+                              - th:text="..."       — пользователь увидит в списке читаемое ФИО и телефон.
+                            -->
+                            <select id="ownerId" th:field="*{ownerId}" class="form-select" required>
+                                <option value="">-- Выберите владельца --</option>
+                                <option th:each="o : ${owners}"
+                                        th:value="${o.id}"
+                                        th:text="${o.lastName + ' ' + o.firstName + (o.middleName != null ? ' ' + o.middleName : '') + ' (' + o.phone + ')'}">
+                                </option>
+                            </select>
+                            <div class="text-danger small" th:errors="*{ownerId}"></div>
+                        </div>
+
+                        <!-- Поле 3: Выбор вида животного (с триггером HTMX для динамической загрузки пород) -->
+                        <div class="col-md-6">
+                            <label for="speciesId" class="form-label fw-bold">Тип (Вид животного) *</label>
+                            <!--
+                              Атрибуты HTMX:
+                              - hx-get="@{/pets/breeds}"  — при изменении вида отправляет фоновый GET-запрос на сервер;
+                              - hx-target="#breedId"      — указывает, в какой элемент вставить полученный HTML-ответ;
+                              - hx-include="this"         — передаёт текущее выбранное значение (speciesId=...) в запрос.
+                            -->
+                            <select id="speciesId" th:field="*{speciesId}" class="form-select" required
+                                    th:attr="hx-get=@{/pets/breeds}"
+                                    hx-target="#breedId"
+                                    hx-include="this">
+                                <option value="">-- Выберите вид --</option>
+                                <option th:each="s : ${speciesList}"
+                                        th:value="${s.id}"
+                                        th:text="${s.name}">
+                                </option>
+                            </select>
+                            <div class="text-danger small" th:errors="*{speciesId}"></div>
+                        </div>
+
+                        <!-- Поле 4: Выбор породы (содержимое обновляется через фрагмент HTMX) -->
+                        <div class="col-md-6">
+                            <label for="breedId" class="form-label">Порода (если есть)</label>
+                            <!--
+                              th:fragment="breedOptions" помечает внутреннее содержимое <select> как переиспользуемый кусок.
+                              При смене вида животного сервер возвращает только этот набор тегов <option>.
+                            -->
+                            <select id="breedId" th:field="*{breedId}" class="form-select">
+                                <th:block th:fragment="breedOptions">
+                                    <option value="">-- Без породы / Не указана --</option>
+                                    <option th:each="b : ${breeds}"
+                                            th:value="${b.id}"
+                                            th:text="${b.name}"
+                                            th:selected="${b.id == pet?.breedId}">
+                                    </option>
+                                </th:block>
+                            </select>
+                            <div class="text-danger small" th:errors="*{breedId}"></div>
+                        </div>
+
+                        <!-- Поле 5: Пол питомца из перечисления Gender -->
+                        <div class="col-md-4">
+                            <label for="gender" class="form-label fw-bold">Пол *</label>
+                            <!--
+                              Перебираем массив Gender.values():
+                              - th:value="${g}"            — отправляет имя константы ("MALE", "FEMALE", "UNKNOWN");
+                              - th:text="${g.displayName}" — показывает пользователю "М", "Ж" или "Не указан".
+                            -->
+                            <select id="gender" th:field="*{gender}" class="form-select" required>
+                                <option th:each="g : ${genders}"
+                                        th:value="${g}"
+                                        th:text="${g.displayName}">
+                                </option>
+                            </select>
+                            <div class="text-danger small" th:errors="*{gender}"></div>
+                        </div>
+
+                        <!-- Поле 6: Дата рождения -->
+                        <div class="col-md-4">
+                            <label for="birthDate" class="form-label">Дата рождения</label>
+                            <input type="date" id="birthDate" th:field="*{birthDate}" class="form-control">
+                            <div class="text-danger small" th:errors="*{birthDate}"></div>
+                        </div>
+
+                        <!-- Поле 7: Вес в килограммах -->
+                        <div class="col-md-4">
+                            <label for="weight" class="form-label">Вес (кг)</label>
+                            <!-- step="0.01" позволяет вводить дробные числа с точностью до сотых (например, 4.25) -->
+                            <input type="number" step="0.01" min="0.01" id="weight" th:field="*{weight}"
+                                   class="form-control" placeholder="Например: 12.50">
+                            <div class="text-danger small" th:errors="*{weight}"></div>
+                        </div>
+
+                        <!-- Поле 8: Номер электронного микрочипа -->
+                        <div class="col-md-12">
+                            <label for="chipNumber" class="form-label">Номер микрочипа (если чипирован)</label>
+                            <input type="text" id="chipNumber" th:field="*{chipNumber}"
+                                   class="form-control" placeholder="15-значный номер ISO">
+                            <div class="text-danger small" th:errors="*{chipNumber}"></div>
+                        </div>
+
+                        <!-- Поле 9: Особые пометки и примечания грумера -->
+                        <div class="col-12">
+                            <label for="notes" class="form-label">Особенности (тип шерсти, повадки, примечания)</label>
+                            <textarea id="notes" th:field="*{notes}" class="form-control" rows="3"
+                                      placeholder="Например: густой подшёрсток, боится громкого фена, аллергия на отдушки..."></textarea>
+                            <div class="text-danger small" th:errors="*{notes}"></div>
+                        </div>
+                    </div>
+
+                    <!--
+                      Блок кнопок управления формой:
+                      - mt-4 — отступ сверху, чтобы кнопки не прилипали к полю примечаний;
+                      - "Отмена" возвращает на страницу списка /pets без сохранения изменений;
+                      - type="submit" отправляет заполненную форму на адрес th:action (@{/pets/save}).
+                    -->
+                    <div class="d-flex justify-content-between gap-2 mt-4">
+                        <a th:href="@{/pets}" class="btn btn-outline-secondary">Отмена</a>
+                        <button type="submit" class="btn btn-primary px-4">Сохранить</button>
+                    </div>
+
+                </form>
+
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Подключение локальных скриптов Bootstrap и HTMX -->
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/htmx.min.js}"></script>
+</body>
+</html>

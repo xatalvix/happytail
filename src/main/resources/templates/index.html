@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Happy Tail</title>
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/bootstrap-icons/bootstrap-icons.css}" rel="stylesheet">
+    <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml" sizes="any">
+</head>
+
+<body>
+
+<div class="d-flex">
+    <!-- <div th:replace="~{fragments/sidebar :: sidebar}"></div> -->
+
+    <!-- Контент -->
+    <div class="flex-grow-1 d-flex flex-column">
+        <nav class="navbar bg-body-tertiary border-bottom px-3">
+            <button class="btn btn-outline-secondary" id="sidebarToggle" type="button"
+                    aria-label="Свернуть боковую панель">
+                <i class="bi bi-list"></i>
+            </button>
+        </nav>
+    </div>
+</div>
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/htmx.min.js}"></script>
+</body>
+</html>

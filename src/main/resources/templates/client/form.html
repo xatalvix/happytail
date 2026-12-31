@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Happy Tail</title>
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/bootstrap-icons/bootstrap-icons.css}" rel="stylesheet">
+    <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml" sizes="any">
+</head>
+
+<body>
+
+<div class="d-flex">
+    <!-- <div th:replace="~{fragments/sidebar :: sidebar}"></div> -->
+
+    <!-- Контент -->
+    <div class="flex-grow-1 d-flex flex-column">
+        <nav class="navbar bg-body-tertiary border-bottom px-3">
+            <button class="btn btn-outline-secondary" id="sidebarToggle" type="button"
+                    aria-label="Свернуть боковую панель">
+                <i class="bi bi-list"></i>
+            </button>
+        </nav>
+        <main class="p-3">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="mb-0" th:text="${client.id == null} ? 'Новый клиент' : 'Редактирование клиента'">Карточка клиента</h3>
+                <a th:href="@{/clients}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Назад к списку
+                </a>
+            </div>
+
+            <!-- Сетка вместо таблицы -->
+            <div class="container-fluid">
+                <div class="row">
+
+                    <form th:action="@{/client/save}" th:object="${client}" method="post">
+
+                        <div class="row g-3 mb-3">
+                            <!-- Фамилия -->
+                            <div class="col-md-4">
+                                <label class="form-label">Фамилия *</label>
+                                <input type="text" class="form-control" th:field="*{lastName}" placeholder="Фамилия" required>
+                                <div class="text-danger small" th:errors="*{lastName}"></div>
+                            </div>
+
+                            <!-- Имя -->
+                            <div class="col-md-4">
+                                <label class="form-label">Имя *</label>
+                                <input type="text" class="form-control" th:field="*{firstName}" placeholder="Имя" required>
+                                <div class="text-danger small" th:errors="*{firstName}"></div>
+                            </div>
+
+                            <!-- Отчество -->
+                            <div class="col-md-4">
+                                <label class="form-label">Отчество (если есть)</label>
+                                <input type="text" class="form-control" th:field="*{middleName}" placeholder="Отчество">
+                            </div>
+
+                            <!-- Пол -->
+                            <div class="col-md-4">
+                                <label class="form-label">Пол *</label>
+                                <select th:field="*{gender}" class="form-select" required>
+                                    <option th:each="g : ${genders}" th:value="${g}" th:text="${g.displayName}"></option>
+                                </select>
+                            </div>
+
+                            <!-- Номер телефона -->
+                            <div class="col-md-4">
+                                <label class="form-label">Номер телефона *</label>
+                                <input type="text" th:field="*{phone}" class="form-control" placeholder="+7 (900) 000-00-00" required>
+                                <div class="text-danger small" th:errors="*{phone}"></div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="col-md-4">
+                                <label class="form-label">Email</label>
+                                <input type="email" th:field="*{email}" class="form-control" placeholder="client@example.ru">
+                                <div class="text-danger small" th:errors="*{email}"></div>
+                            </div>
+
+                            <!-- Место жительства клиента -->
+                            <div class="col-12">
+                                <label id="addressCityLabel" class="form-label">Город</label>
+                                <input type="text" th:field="*{address.city}" class="form-control"
+                                       placeholder="Город">
+                            </div>
+
+                            <div class="col-12">
+                                <label id="addressStreetLabel" class="form-label">Улица</label>
+                                <input type="text" th:field="*{address.street}" class="form-control"
+                                       placeholder="Улица">
+                            </div>
+
+                            <div class="col-12">
+                                <label id="addressHouseLabel" class="form-label">Дом</label>
+                                <input type="text" th:field="*{address.house}" class="form-control"
+                                       placeholder="Дом">
+                            </div>
+
+                            <div class="col-12">
+                                <label id="addressEntranceLabel" class="form-label">Подъезд</label>
+                                <input type="text" th:field="*{address.entrance}" class="form-control"
+                                       placeholder="Подъезд">
+                            </div>
+
+                            <div class="col-12">
+                                <label id="addressApartmentLabel" class="form-label">Квартира</label>
+                                <input type="text" th:field="*{address.apartment}" class="form-control"
+                                       placeholder="Квартира">
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between gap-2">
+                            <a th:href="@{/clients}" class="btn btn-outline-secondary">Отмена</a>
+                            <button type="submit" class="btn btn-primary px-4">Сохранить</button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+
+        </main>
+    </div>
+</div>
+
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/htmx.min.js}"></script>
+</body>
+</html>

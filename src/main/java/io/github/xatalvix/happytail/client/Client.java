@@ -1,8 +1,12 @@
 package io.github.xatalvix.happytail.client;
 
+import io.github.xatalvix.happytail.common.Address;
+import io.github.xatalvix.happytail.common.Gender;
 import jakarta.persistence.*;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
@@ -34,6 +38,12 @@ public class Client {
     @Column(name = "middle_name", length = 100)
     private String middleName;
 
+    /** Пол */
+    @NotNull(message = "Укажите пол")
+    @Enumerated(EnumType.STRING)
+    @Column(name = "gender", nullable = false, length = 20)
+    private Gender gender;
+
     /** Номер телефона */
     @NotBlank(message = "Номер телефона обязателен")
     @Size(max = 30, message = "Номер телефона не должен превышать 30 символов")
@@ -46,19 +56,8 @@ public class Client {
     @Column(name = "email", length = 150)
     private String email;
 
-    /** Место жительства, город */
-    @Column(length = 255)
-    private String city;
-
-    /** Место жительства, улица */
-    @Column(length = 255)
-    private String address;
-
-    /** Место жительства, номер дома */
-    @Column(length = 255)
-    private String house;
-
-    /** Место жительства, квартира */
-    @Column(length = 255)
-    private String apartment;
+    /** Место жительства клиента */
+    @Valid
+    @Embedded
+    private Address address;
 }

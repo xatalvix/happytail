@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<!--
+  Шаблон представления (View) Thymeleaf для отображения списка активных питомцев.
+  Путь к файлу: src/main/resources/templates/pet/list.html
+
+  Архитектурная цепочка прохождения данных в Spring-приложении:
+  БД -> Repository (запрос к таблицам) -> Service (бизнес-логика) -> DTO (упаковка обработанных данных)
+     -> Controller (передача в Model) -> Thymeleaf (отрисовка HTML-страницы).
+
+  Thymeleaf — это финальное звено цепочки:
+  он берёт переданный контроллером контейнер Model (атрибут "pets") и подставляет значения из объектов
+  PetListItemDto прямо в HTML-теги на стороне сервера перед отправкой готовой страницы в браузер.
+
+  Основные конструкции Thymeleaf в этом файле:
+  - xmlns:th="http://thymeleaf.org" — подключает пространство имён Thymeleaf, чтобы IntelliJ IDEA подсвечивала атрибуты th:*.
+  - @{...} — генерация безопасных URL-адресов с учётом контекста приложения (для CSS, JS и ссылок).
+  - ${...} — обращение к переменным и объектам, которые контроллер положил в Model.
+  - th:if / th:unless — условное отображение блоков ("если истина" / "если ложь").
+  - th:each="p : ${pets}" — цикл перебора списка (аналог for-each в Java).
+  - th:text="..." — безопасная подстановка текста внутрь тега (автоматически экранирует HTML-символы от XSS-атак).
+-->
+<html lang="ru" xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Happy Tail — База питомцев</title>
+
+    <!-- Подключение локальных стилей Bootstrap 5 и иконок через синтаксис ссылок Thymeleaf @{...} -->
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/bootstrap-icons/bootstrap-icons.css}" rel="stylesheet">
+    <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml" sizes="any">
+</head>
+
+<body>
+
+<div class="d-flex">
+    <!-- Заготовка для подключения общего фрагмента бокового меню (th:replace) -->
+    <!-- <div th:replace="~{fragments/sidebar :: sidebar}"></div> -->
+
+    <!-- Основная область контента -->
+    <div class="flex-grow-1 d-flex flex-column">
+        <nav class="navbar bg-body-tertiary border-bottom px-3">
+            <button class="btn btn-outline-secondary" id="sidebarToggle" type="button"
+                    aria-label="Свернуть боковую панель">
+                <i class="bi bi-list"></i>
+            </button>
+        </nav>
+
+        <main class="p-3">
+            <!-- Шапка страницы: заголовок слева и кнопка перехода на форму создания питомца справа -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="mb-0">База питомцев</h3>
+                <!-- Ссылка ведёт на GET-метод showCreateForm() в PetController (@GetMapping("/new")) -->
+                <a class="btn btn-primary" th:href="@{/pets/new}">
+                    <i class="bi bi-plus-lg"></i> Добавить питомца
+                </a>
+            </div>
+
+            <div class="container-fluid px-0">
+                <!--
+                  Условие th:if="${#lists.isEmpty(pets)}":
+                  Встроенная утилита #lists проверяет, пуст ли список pets, пришедший из Model.
+                  Если записей нет, пользователь увидит это информационное сообщение вместо пустой таблицы.
+                -->
+                <div th:if="${#lists.isEmpty(pets)}" class="p-4 text-center text-muted border rounded bg-body-tertiary">
+                    Питомцы ещё не зарегистрированы.
+                </div>
+
+                <!--
+                  Условие th:unless="${#lists.isEmpty(pets)}" (антоним th:if — "если НЕ пуст"):
+                  Таблица (включая шапку <thead>) отрисуется только тогда, когда в списке есть хотя бы один питомец.
+                -->
+                <div th:unless="${#lists.isEmpty(pets)}" class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">Кличка</th>
+                            <th scope="col">Вид и порода</th>
+                            <th scope="col">Пол / Возраст / Вес</th>
+                            <th scope="col">Номер чипа</th>
+                            <th scope="col">Владелец</th>
+                            <th scope="col">Особенности</th>
+                            <th scope="col" class="text-end">Действия</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <!--
+                          Цикл th:each="p : ${pets}":
+                          Для каждого элемента PetListItemDto из списка ${pets} создаётся отдельная строка <tr>.
+                          Переменная 'p' доступна внутри этой строки, а обращение к полям (например, p.ownerFullName)
+                          автоматически вызывает соответствующие методы-геттеры Java record.
+                        -->
+                        <tr th:each="p : ${pets}">
+                            <td th:text="${p.id}"></td>
+                            <td class="fw-semibold" th:text="${p.name}"></td>
+                            <td th:text="${p.speciesAndBreed}"></td>
+                            <td class="text-nowrap" th:text="${p.physicalInfo}"></td>
+                            <td class="text-nowrap" th:text="${p.chipNumber}"></td>
+                            <td th:text="${p.ownerFullName}"></td>
+
+                            <!--
+                              Обрезка длинных заметок (text-truncate) до 240px, чтобы строка таблицы не растягивалась.
+                              Атрибут th:title выводит полный текст примечания во всплывающей подсказке при наведении мыши.
+                            -->
+                            <td class="text-truncate" style="max-width: 240px;"
+                                th:title="${p.notes}" th:text="${p.notes}"></td>
+
+                            <!-- Колонка действий: кнопки редактирования и перевода в архив (Soft Delete) -->
+                            <td class="text-end text-nowrap">
+                                <div class="d-flex justify-content-end gap-2">
+                                    <!--
+                                      Подстановка переменной пути в URL: @{/pets/{id}/edit(id=${p.id})}
+                                      Если p.id = 5, Thymeleaf сформирует ссылку /pets/5/edit.
+                                    -->
+                                    <a th:href="@{/pets/{id}/edit(id=${p.id})}"
+                                       class="btn btn-sm btn-outline-secondary" title="Редактировать">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <!--
+                                      Изменение состояния данных (архивация) выполняется через POST-запрос (а не GET-ссылку),
+                                      чтобы поисковые боты или случайный переход по ссылке не изменили данные в БД.
+                                    -->
+                                    <form th:action="@{/pets/{id}/archive(id=${p.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="В архив"
+                                                onclick="return confirm('Перенести питомца в архив?');">
+                                            <i class="bi bi-archive"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Подключение локальных скриптов Bootstrap и HTMX -->
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/htmx.min.js}"></script>
+</body>
+</html>
