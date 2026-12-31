@@ -35,8 +35,8 @@
 <body>
 
 <div class="d-flex">
-    <!-- Заготовка для подключения общего фрагмента бокового меню (th:replace) -->
-    <!-- <div th:replace="~{fragments/sidebar :: sidebar}"></div> -->
+    <!-- Подключение общего фрагмента бокового меню (th:replace) -->
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
 
     <!-- Основная область контента -->
     <div class="flex-grow-1 d-flex flex-column">

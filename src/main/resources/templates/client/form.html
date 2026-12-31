@@ -1,9 +1,17 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Шаблон представления (View) Thymeleaf для создания и редактирования карточки клиента.
+  Путь к файлу: src/main/resources/templates/client/form.html
+
+  Архитектурная цепочка прохождения данных при работе с формой:
+  Thymeleaf (поля формы) <-> DTO (ClientFormDto + валидация @Valid) <-> Service <-> Entity (Client) <-> Repository <-> БД.
+-->
+<html lang="ru" xmlns:th="http://thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Happy Tail</title>
+    <title>Happy Tail — Карточка клиента</title>
+
     <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
     <link th:href="@{/css/style.css}" rel="stylesheet">
     <link th:href="@{/bootstrap-icons/bootstrap-icons.css}" rel="stylesheet">
@@ -13,9 +21,9 @@
 <body>
 
 <div class="d-flex">
-    <!-- <div th:replace="~{fragments/sidebar :: sidebar}"></div> -->
+    <!-- Подключение общего фрагмента бокового меню (th:replace) -->
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
 
-    <!-- Контент -->
     <div class="flex-grow-1 d-flex flex-column">
         <nav class="navbar bg-body-tertiary border-bottom px-3">
             <button class="btn btn-outline-secondary" id="sidebarToggle" type="button"
@@ -23,107 +31,119 @@
                 <i class="bi bi-list"></i>
             </button>
         </nav>
-        <main class="p-3">
 
+        <main class="p-3">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h3 class="mb-0" th:text="${client.id == null} ? 'Новый клиент' : 'Редактирование клиента'">Карточка клиента</h3>
+                <h3 class="mb-0"
+                    th:text="${client.id == null} ? 'Новый клиент' : 'Редактирование клиента'">
+                    Карточка клиента
+                </h3>
                 <a th:href="@{/clients}" class="btn btn-outline-secondary">
                     <i class="bi bi-arrow-left"></i> Назад к списку
                 </a>
             </div>
 
-            <!-- Сетка вместо таблицы -->
-            <div class="container-fluid">
-                <div class="row">
+            <div class="container-fluid px-0">
+                <!-- Исправлен путь отправки формы на @{/clients/save} (во множественном числе) -->
+                <form th:action="@{/clients/save}" th:object="${client}" method="post">
 
-                    <form th:action="@{/client/save}" th:object="${client}" method="post">
+                    <!-- Скрытое поле ID, чтобы при редактировании обновлялась существующая запись -->
+                    <input type="hidden" th:field="*{id}">
 
-                        <div class="row g-3 mb-3">
-                            <!-- Фамилия -->
-                            <div class="col-md-4">
-                                <label class="form-label">Фамилия *</label>
-                                <input type="text" class="form-control" th:field="*{lastName}" placeholder="Фамилия" required>
-                                <div class="text-danger small" th:errors="*{lastName}"></div>
-                            </div>
-
-                            <!-- Имя -->
-                            <div class="col-md-4">
-                                <label class="form-label">Имя *</label>
-                                <input type="text" class="form-control" th:field="*{firstName}" placeholder="Имя" required>
-                                <div class="text-danger small" th:errors="*{firstName}"></div>
-                            </div>
-
-                            <!-- Отчество -->
-                            <div class="col-md-4">
-                                <label class="form-label">Отчество (если есть)</label>
-                                <input type="text" class="form-control" th:field="*{middleName}" placeholder="Отчество">
-                            </div>
-
-                            <!-- Пол -->
-                            <div class="col-md-4">
-                                <label class="form-label">Пол *</label>
-                                <select th:field="*{gender}" class="form-select" required>
-                                    <option th:each="g : ${genders}" th:value="${g}" th:text="${g.displayName}"></option>
-                                </select>
-                            </div>
-
-                            <!-- Номер телефона -->
-                            <div class="col-md-4">
-                                <label class="form-label">Номер телефона *</label>
-                                <input type="text" th:field="*{phone}" class="form-control" placeholder="+7 (900) 000-00-00" required>
-                                <div class="text-danger small" th:errors="*{phone}"></div>
-                            </div>
-
-                            <!-- Email -->
-                            <div class="col-md-4">
-                                <label class="form-label">Email</label>
-                                <input type="email" th:field="*{email}" class="form-control" placeholder="client@example.ru">
-                                <div class="text-danger small" th:errors="*{email}"></div>
-                            </div>
-
-                            <!-- Место жительства клиента -->
-                            <div class="col-12">
-                                <label id="addressCityLabel" class="form-label">Город</label>
-                                <input type="text" th:field="*{address.city}" class="form-control"
-                                       placeholder="Город">
-                            </div>
-
-                            <div class="col-12">
-                                <label id="addressStreetLabel" class="form-label">Улица</label>
-                                <input type="text" th:field="*{address.street}" class="form-control"
-                                       placeholder="Улица">
-                            </div>
-
-                            <div class="col-12">
-                                <label id="addressHouseLabel" class="form-label">Дом</label>
-                                <input type="text" th:field="*{address.house}" class="form-control"
-                                       placeholder="Дом">
-                            </div>
-
-                            <div class="col-12">
-                                <label id="addressEntranceLabel" class="form-label">Подъезд</label>
-                                <input type="text" th:field="*{address.entrance}" class="form-control"
-                                       placeholder="Подъезд">
-                            </div>
-
-                            <div class="col-12">
-                                <label id="addressApartmentLabel" class="form-label">Квартира</label>
-                                <input type="text" th:field="*{address.apartment}" class="form-control"
-                                       placeholder="Квартира">
-                            </div>
+                    <div class="row g-3">
+                        <!-- Фамилия -->
+                        <div class="col-md-4">
+                            <label for="lastName" class="form-label fw-bold">Фамилия *</label>
+                            <input type="text" id="lastName" class="form-control" th:field="*{lastName}"
+                                   placeholder="Фамилия" required>
+                            <div class="text-danger small" th:errors="*{lastName}"></div>
                         </div>
 
-                        <div class="d-flex justify-content-between gap-2">
-                            <a th:href="@{/clients}" class="btn btn-outline-secondary">Отмена</a>
-                            <button type="submit" class="btn btn-primary px-4">Сохранить</button>
+                        <!-- Имя -->
+                        <div class="col-md-4">
+                            <label for="firstName" class="form-label fw-bold">Имя *</label>
+                            <input type="text" id="firstName" class="form-control" th:field="*{firstName}"
+                                   placeholder="Имя" required>
+                            <div class="text-danger small" th:errors="*{firstName}"></div>
                         </div>
 
-                    </form>
+                        <!-- Отчество -->
+                        <div class="col-md-4">
+                            <label for="middleName" class="form-label">Отчество (если есть)</label>
+                            <input type="text" id="middleName" class="form-control" th:field="*{middleName}"
+                                   placeholder="Отчество">
+                            <div class="text-danger small" th:errors="*{middleName}"></div>
+                        </div>
 
-                </div>
+                        <!-- Пол -->
+                        <div class="col-md-4">
+                            <label for="gender" class="form-label fw-bold">Пол *</label>
+                            <select id="gender" th:field="*{gender}" class="form-select" required>
+                                <option th:each="g : ${genders}" th:value="${g}" th:text="${g.displayName}"></option>
+                            </select>
+                            <div class="text-danger small" th:errors="*{gender}"></div>
+                        </div>
+
+                        <!-- Номер телефона -->
+                        <div class="col-md-4">
+                            <label for="phone" class="form-label fw-bold">Номер телефона *</label>
+                            <input type="text" id="phone" th:field="*{phone}" class="form-control"
+                                   placeholder="+7 (900) 000-00-00" required>
+                            <div class="text-danger small" th:errors="*{phone}"></div>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="col-md-4">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" id="email" th:field="*{email}" class="form-control"
+                                   placeholder="client@example.ru">
+                            <div class="text-danger small" th:errors="*{email}"></div>
+                        </div>
+
+                        <!-- Адрес (привязка к плоским полям ClientFormDto без риска NullPointerException) -->
+                        <div class="col-md-4">
+                            <label for="city" class="form-label">Город / Населённый пункт</label>
+                            <input type="text" id="city" th:field="*{city}" class="form-control"
+                                   placeholder="Например: Оренбург">
+                            <div class="text-danger small" th:errors="*{city}"></div>
+                        </div>
+
+                        <div class="col-md-5">
+                            <label for="street" class="form-label">Улица / Проспект / Переулок</label>
+                            <input type="text" id="street" th:field="*{street}" class="form-control"
+                                   placeholder="Например: ул. Советская">
+                            <div class="text-danger small" th:errors="*{street}"></div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="house" class="form-label">Дом</label>
+                            <input type="text" id="house" th:field="*{house}" class="form-control"
+                                   placeholder="Например: 42/1">
+                            <div class="text-danger small" th:errors="*{house}"></div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="entrance" class="form-label">Подъезд</label>
+                            <input type="text" id="entrance" th:field="*{entrance}" class="form-control"
+                                   placeholder="Например: 2">
+                            <div class="text-danger small" th:errors="*{entrance}"></div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="apartment" class="form-label">Квартира</label>
+                            <input type="text" id="apartment" th:field="*{apartment}" class="form-control"
+                                   placeholder="Например: 15">
+                            <div class="text-danger small" th:errors="*{apartment}"></div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between gap-2 mt-4">
+                        <a th:href="@{/clients}" class="btn btn-outline-secondary">Отмена</a>
+                        <button type="submit" class="btn btn-primary px-4">Сохранить</button>
+                    </div>
+
+                </form>
             </div>
-
-
         </main>
     </div>
 </div>

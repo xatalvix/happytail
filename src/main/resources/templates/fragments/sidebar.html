@@ -1,0 +1,123 @@
+<!-- /src/main/resources/templates/fragments/sidebar.html -->
+<!-- Sidebar -->
+<!DOCTYPE html>
+<!--
+  Переиспользуемый HTML-фрагмент (Fragment) боковой панели навигации.
+  Путь к файлу: src/main/resources/templates/fragments/sidebar.html
+
+  Как работает фрагмент в Thymeleaf:
+  - Атрибут th:fragment="sidebar" объявляет этот блок <aside> как самостоятельный кусок разметки;
+  - В любой другой странице (list.html, form.html) он подключается одной строкой:
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+  - Это избавляет от копирования меню в каждый HTML-файл: достаточно поправить ссылку здесь,
+    и она обновится сразу на всех страницах CRM-системы.
+
+  Как работает подсветка активного пункта меню:
+  - Контроллер (или @ControllerAdvice) передаёт в Model переменную activeMenu (например, "pets" или "clients");
+  - Выражение th:classappend="${activeMenu == 'pets' ? 'active' : ''}" добавляет класс Bootstrap 'active'
+    тому пункту, который совпадает с текущей открытой страницей.
+-->
+<aside th:fragment="sidebar" class="d-flex flex-column flex-shrink-0 p-3 bg-body-tertiary sidebar"
+       id="sidebar" style="min-height: 100vh;">
+
+    <!-- Логотип и название салона (ссылка на главную страницу) -->
+    <a th:href="@{/}"
+       class="sidebar-header d-flex align-items-center mb-3 link-body-emphasis text-decoration-none">
+        <i class="bi bi-heart-pulse fs-4 me-2 flex-shrink-0"></i>
+        <span class="fs-4 sidebar-title">Happy Tail</span>
+    </a>
+    <hr>
+
+    <!-- Список разделов CRM согласно docs/PACKAGE_STRUCTURE.md -->
+    <ul class="nav nav-pills flex-column mb-auto">
+        <!-- 1. Главная страница (дашборд) -->
+        <li class="nav-item">
+            <a th:href="@{/}"
+               th:classappend="${activeMenu == 'home' ? 'active' : ''}"
+               class="nav-link link-body-emphasis d-flex align-items-center"
+               title="Главная" data-bs-toggle="tooltip" data-bs-placement="right">
+                <i class="bi bi-house me-2 flex-shrink-0"></i>
+                <span class="nav-text">Главная</span>
+            </a>
+        </li>
+
+        <!-- 2. Журнал записей на приём -->
+        <li>
+            <a th:href="@{/appointments}"
+               th:classappend="${activeMenu == 'appointments' ? 'active' : ''}"
+               class="nav-link link-body-emphasis d-flex align-items-center"
+               title="Запись на груминг" data-bs-toggle="tooltip" data-bs-placement="right">
+                <i class="bi bi-calendar-check me-2 flex-shrink-0"></i>
+                <span class="nav-text">Запись на груминг</span>
+            </a>
+        </li>
+
+        <!-- 3. База клиентов (ссылка согласована с @RequestMapping("/clients") в ClientController) -->
+        <li>
+            <a th:href="@{/clients}"
+               th:classappend="${activeMenu == 'clients' ? 'active' : ''}"
+               class="nav-link link-body-emphasis d-flex align-items-center"
+               title="Клиенты" data-bs-toggle="tooltip" data-bs-placement="right">
+                <i class="bi bi-person me-2 flex-shrink-0"></i>
+                <span class="nav-text">Клиенты</span>
+            </a>
+        </li>
+
+        <!-- 4. База питомцев (ссылка согласована с @RequestMapping("/pets") в PetController) -->
+        <li>
+            <a th:href="@{/pets}"
+               th:classappend="${activeMenu == 'pets' ? 'active' : ''}"
+               class="nav-link link-body-emphasis d-flex align-items-center"
+               title="Питомцы" data-bs-toggle="tooltip" data-bs-placement="right">
+                <i class="bi bi-heart me-2 flex-shrink-0"></i>
+                <span class="nav-text">Питомцы</span>
+            </a>
+        </li>
+
+        <!-- 5. Каталог услуг салона -->
+        <li>
+            <a th:href="@{/services}"
+               th:classappend="${activeMenu == 'services' ? 'active' : ''}"
+               class="nav-link link-body-emphasis d-flex align-items-center"
+               title="Услуги и прайс" data-bs-toggle="tooltip" data-bs-placement="right">
+                <i class="bi bi-scissors me-2 flex-shrink-0"></i>
+                <span class="nav-text">Услуги и прайс</span>
+            </a>
+        </li>
+
+        <!-- 6. Склад и расходные материалы -->
+        <li>
+            <a th:href="@{/inventory}"
+               th:classappend="${activeMenu == 'inventory' ? 'active' : ''}"
+               class="nav-link link-body-emphasis d-flex align-items-center"
+               title="Склад расходников" data-bs-toggle="tooltip" data-bs-placement="right">
+                <i class="bi bi-box-seam me-2 flex-shrink-0"></i>
+                <span class="nav-text">Склад</span>
+            </a>
+        </li>
+
+        <!-- 7. Сотрудники и штатное расписание -->
+        <li>
+            <a th:href="@{/employees}"
+               th:classappend="${activeMenu == 'employees' ? 'active' : ''}"
+               class="nav-link link-body-emphasis d-flex align-items-center"
+               title="Сотрудники" data-bs-toggle="tooltip" data-bs-placement="right">
+                <i class="bi bi-people me-2 flex-shrink-0"></i>
+                <span class="nav-text">Сотрудники</span>
+            </a>
+        </li>
+
+        <!-- 8. Информация об организации (салоне) -->
+        <li>
+            <a th:href="@{/salon}"
+               th:classappend="${activeMenu == 'salon' ? 'active' : ''}"
+               class="nav-link link-body-emphasis d-flex align-items-center"
+               title="О салоне" data-bs-toggle="tooltip" data-bs-placement="right">
+                <i class="bi bi-shop me-2 flex-shrink-0"></i>
+                <span class="nav-text">О салоне</span>
+            </a>
+        </li>
+    </ul>
+    <hr>
+</aside>
+<!-- End of Sidebar -->

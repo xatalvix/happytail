@@ -29,22 +29,13 @@ public class PetController {
 
     // Зависимости от сервисного слоя и репозиториев справочников. 'final' защищает ссылки от перезаписи.
     private final PetService petService;
-    private final ClientRepository clientRepository;
-    private final SpeciesRepository speciesRepository;
-    private final BreedRepository breedRepository;
 
     /**
      * Внедрение зависимостей (Dependency Injection) через конструктор.
      * Spring сам находит все нужные бины и передаёт их сюда при запуске приложения.
      */
-    public PetController(PetService petService,
-                         ClientRepository clientRepository,
-                         SpeciesRepository speciesRepository,
-                         BreedRepository breedRepository) {
+    public PetController(PetService petService) {
         this.petService = petService;
-        this.clientRepository = clientRepository;
-        this.speciesRepository = speciesRepository;
-        this.breedRepository = breedRepository;
     }
 
     /**

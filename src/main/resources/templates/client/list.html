@@ -1,9 +1,22 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Шаблон представления (View) Thymeleaf для отображения списка клиентов.
+  Путь к файлу: src/main/resources/templates/client/list.html
+
+  Архитектурная цепочка прохождения данных в Spring-приложении:
+  БД -> Repository (запрос к таблицам) -> Service (бизнес-логика) -> DTO (упаковка обработанных данных)
+     -> Controller (передача в Model) -> Thymeleaf (отрисовка HTML-страницы).
+
+  Thymeleaf берёт из Model список объектов ClientListItemDto (атрибут "clients")
+  и подставляет готовые значения (fullName, genderLabel, formattedAddress) в таблицу без сложной логики в HTML.
+-->
+<html lang="ru" xmlns:th="http://thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Happy Tail</title>
+    <title>Happy Tail — База клиентов</title>
+
+    <!-- Подключение локальных стилей Bootstrap 5 и иконок -->
     <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
     <link th:href="@{/css/style.css}" rel="stylesheet">
     <link th:href="@{/bootstrap-icons/bootstrap-icons.css}" rel="stylesheet">
@@ -13,9 +26,10 @@
 <body>
 
 <div class="d-flex">
-    <!-- <div th:replace="~{fragments/sidebar :: sidebar}"></div> -->
+    <!-- Подключение общего фрагмента бокового меню (th:replace) -->
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
 
-    <!-- Контент -->
+    <!-- Основная область контента -->
     <div class="flex-grow-1 d-flex flex-column">
         <nav class="navbar bg-body-tertiary border-bottom px-3">
             <button class="btn btn-outline-secondary" id="sidebarToggle" type="button"
@@ -23,49 +37,59 @@
                 <i class="bi bi-list"></i>
             </button>
         </nav>
+
         <main class="p-3">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h3>База клиентов</h3>
+                <h3 class="mb-0">База клиентов</h3>
                 <a class="btn btn-primary" th:href="@{/clients/new}">
                     <i class="bi bi-plus-lg"></i> Добавить клиента
                 </a>
             </div>
 
-            <!-- Сетка вместо таблицы -->
-            <div class="container-fluid">
-                <div class="row">
-                    <div th:if="${#lists.isEmpty(clients)}" class="p-4 text-center text-muted">
-                        Клиенты не найдены.
-                    </div>
+            <div class="container-fluid px-0">
+                <!-- Заглушка отображается только если список клиентов пуст -->
+                <div th:if="${#lists.isEmpty(clients)}" class="p-4 text-center text-muted border rounded bg-body-tertiary">
+                    Клиенты не найдены.
+                </div>
 
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead>
-                            <tr>
-                                <th scope="col">#</th>
-                                <th scope="col">ФИО</th>
-                                <th scope="col">Телефон</th>
-                                <th scope="col">Email</th>
-                                <th scope="col">Адрес</th>
-                                <th class="text-end">Действия</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            <tr th:each="c : ${clients}">
-                                <td th:text="${c.id}"></td>
-                                <td th:text="${c.lastName + ' ' + c.firstName + ' ' + c.middleName}"></td>
-                                <td th:text="${c.phone}"></td>
-                                <td th:text="${c.email}"></td>
-                                <td th:text="${c.address.city + ' ' + c.address.street + ' ' + c.address.house}"></td>
-                            </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                <!-- Таблица отображается только если в списке есть хотя бы один клиент -->
+                <div th:unless="${#lists.isEmpty(clients)}" class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">ФИО</th>
+                            <th scope="col">Пол</th>
+                            <th scope="col">Телефон</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Адрес</th>
+                            <th scope="col" class="text-end">Действия</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <!-- Перебор готовых объектов ClientListItemDto из Model -->
+                        <tr th:each="c : ${clients}">
+                            <td th:text="${c.id}"></td>
+                            <td class="fw-semibold" th:text="${c.fullName}"></td>
+                            <td th:text="${c.genderLabel}"></td>
+                            <td class="text-nowrap" th:text="${c.phone}"></td>
+                            <td th:text="${c.email}"></td>
+                            <td th:text="${c.formattedAddress}"></td>
+                            <td class="text-end text-nowrap">
+                                <a th:href="@{/clients/{id}/edit(id=${c.id})}"
+                                   class="btn btn-sm btn-outline-secondary" title="Редактировать">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </main>
     </div>
 </div>
+
 <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
 <script th:src="@{/js/htmx.min.js}"></script>
 </body>

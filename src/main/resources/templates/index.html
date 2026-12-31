@@ -1,9 +1,20 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Шаблон представления (View) Thymeleaf для главной страницы (Dashboard) CRM-системы HappyTail.
+  Путь к файлу: src/main/resources/templates/index.html
+
+  Что демонстрирует этот шаблон:
+  - подключение общего фрагмента навигации th:replace="~{fragments/sidebar :: sidebar}";
+  - вывод живой статистики из БД (количество клиентов и активных питомцев);
+  - быстрые карточки-переходы ко всем готовым и планируемым модулям системы.
+-->
+<html lang="ru" xmlns:th="http://thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Happy Tail</title>
+    <title>Happy Tail — Главная</title>
+
+    <!-- Подключение локальных стилей Bootstrap 5 и иконок -->
     <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
     <link th:href="@{/css/style.css}" rel="stylesheet">
     <link th:href="@{/bootstrap-icons/bootstrap-icons.css}" rel="stylesheet">
@@ -13,18 +24,101 @@
 <body>
 
 <div class="d-flex">
-    <!-- <div th:replace="~{fragments/sidebar :: sidebar}"></div> -->
+    <!-- Подключение единой боковой панели навигации из fragments/sidebar.html -->
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
 
-    <!-- Контент -->
+    <!-- Основная область контента -->
     <div class="flex-grow-1 d-flex flex-column">
         <nav class="navbar bg-body-tertiary border-bottom px-3">
             <button class="btn btn-outline-secondary" id="sidebarToggle" type="button"
                     aria-label="Свернуть боковую панель">
                 <i class="bi bi-list"></i>
             </button>
+            <span class="navbar-text text-muted small">
+                CRM-система груминг-салона • Учебный проект Spring Boot
+            </span>
         </nav>
+
+        <main class="p-4">
+            <!-- Приветственный баннер -->
+            <div class="p-4 mb-4 bg-body-tertiary border rounded-3">
+                <h2 class="fw-bold mb-2">Добро пожаловать в Happy Tail 🐾</h2>
+                <p class="text-muted mb-3">
+                    Система учёта клиентов, питомцев, услуг и расходных материалов груминг-салона.
+                    Выберите нужный раздел в меню слева или воспользуйтесь быстрыми действиями ниже.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/pets/new}" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i> Зарегистрировать питомца
+                    </a>
+                    <a th:href="@{/clients/new}" class="btn btn-outline-primary">
+                        <i class="bi bi-person-plus me-1"></i> Добавить клиента
+                    </a>
+                </div>
+            </div>
+
+            <!-- Карточки со сводной статистикой из БД -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="card h-100 border-primary-subtle">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Клиенты в базе</span>
+                                <i class="bi bi-people fs-4 text-primary"></i>
+                            </div>
+                            <h3 class="fw-bold mb-2" th:text="${clientsCount}">0</h3>
+                            <a th:href="@{/clients}" class="small text-decoration-none">
+                                Перейти к списку <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="card h-100 border-success-subtle">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Активные питомцы</span>
+                                <i class="bi bi-heart fs-4 text-success"></i>
+                            </div>
+                            <h3 class="fw-bold mb-2" th:text="${petsCount}">0</h3>
+                            <a th:href="@{/pets}" class="small text-decoration-none">
+                                Открыть картотеку <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="card h-100 bg-body-tertiary">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Записи на сегодня</span>
+                                <i class="bi bi-calendar-check fs-4 text-secondary"></i>
+                            </div>
+                            <h3 class="fw-bold text-muted mb-2">—</h3>
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis">В разработке</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="card h-100 bg-body-tertiary">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Позиции на складе</span>
+                                <i class="bi bi-box-seam fs-4 text-secondary"></i>
+                            </div>
+                            <h3 class="fw-bold text-muted mb-2">—</h3>
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis">В разработке</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
     </div>
 </div>
+
 <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
 <script th:src="@{/js/htmx.min.js}"></script>
 </body>

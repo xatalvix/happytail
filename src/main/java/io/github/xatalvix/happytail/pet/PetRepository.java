@@ -65,4 +65,6 @@ public interface PetRepository extends JpaRepository<Pet, Long> {
             ORDER BY p.id ASC
             """)
     List<Pet> findAllActiveWithDetails();
+
+    long countByActiveTrue();
 }
